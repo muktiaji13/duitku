@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Environment Variables & Secrets (WAJIB DIABAIKAN)
+.env
+.env.*
+!.env.example
+
+# Vercel Build & Local CLI State
+.vercel/
+
+# Logs & Runtime Data
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage & Test Artifacts
+coverage/
+.nyc_output/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json

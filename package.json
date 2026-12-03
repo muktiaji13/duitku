@@ -1,0 +1,32 @@
+{
+  "name": "duitku",
+  "version": "2.1.0",
+  "description": "DuitKu Personal Finance Tracker - Split API & Offline-First Web/Cordova",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:api": "SERVE_WEB_STATIC=false node server.js",
+    "start:web": "node scripts/dev-web-server.js",
+    "dev": "node --watch server.js",
+    "sync:cordova": "node scripts/sync-cordova.js",
+    "test:security": "node tests/security-audit.test.js"
+  },
+  "keywords": [
+    "finance",
+    "tracker",
+    "tidb",
+    "offline-first",
+    "cordova"
+  ],
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.16.0",
+    "resend": "^6.9.2",
+    "web-push": "^4.0.0"
+  }
+}

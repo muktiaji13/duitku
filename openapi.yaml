@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: DuitKu Personal Finance API
+  version: 2.0.0
+  description: REST API for DuitKu Personal Finance Tracker backed by TiDB Cloud.
+servers:
+  - url: http://localhost:3000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/health:
+    get:
+      summary: Health check and TiDB connectivity status
+      responses:
+        "200":
+          description: Healthy
+  /api/auth/register/request-otp:
+    post:
+      summary: Request 6-digit OTP email via Resend for new registration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                role: { type: string }
+      responses:
+        "200": { description: OTP dispatched }
+        "409": { description: Email already exists }
+        "422": { description: Validation error }
+  /api/auth/register/resend-otp:
+    post:
+      summary: Resend 6-digit registration OTP after cooldown
+      responses:
+        "200": { description: Resent }
+  /api/auth/register/verify-otp:
+    post:
+      summary: Verify 6-digit OTP and create user account in TiDB
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp]
+              properties:
+                email: { type: string, format: email }
+                otp: { type: string, pattern: "^\\d{6}$" }
+      responses:
+        "201": { description: Verified and registered }
+        "400": { description: Invalid or expired OTP }
+  /api/auth/forgot-password/request-otp:
+    post:
+      summary: Request password reset OTP via Resend
+      responses:
+        "200": { description: Dispatched if registered }
+  /api/auth/forgot-password/reset:
+    post:
+      summary: Confirm password reset OTP and update password
+      responses:
+        "200": { description: Password reset }
+  /api/auth/google:
+    get:
+      summary: Initiate Google OAuth 2.0 login redirect with CSRF state cookie
+      responses:
+        "302": { description: Redirect to Google consent screen }
+  /api/auth/google/callback:
+    get:
+      summary: Handle Google OAuth 2.0 authorization code callback
+      responses:
+        "302": { description: Redirect to frontend with session hash }
+  /api/auth/login:
+    post:
+      summary: Authenticate user and return JWT + state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200": { description: Authenticated }
+        "401": { description: Invalid credentials }
+  /api/auth/me:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Get current authenticated user profile
+      responses:
+        "200": { description: Current user }
+  /api/state:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Fetch user profile, transactions, and budgets
+      responses:
+        "200": { description: Full state }
+  /api/state/clear:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Clear user transactions (and optionally budgets)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                includeBudgets: { type: boolean }
+      responses:
+        "200": { description: Cleared }
+  /api/transactions:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List user transactions
+      responses:
+        "200": { description: Transactions list }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create a new income or expense transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, category, type, amount]
+              properties:
+                title: { type: string }
+                merchant: { type: string }
+                category: { type: string }
+                type: { type: string, enum: [income, expense] }
+                amount: { type: integer, minimum: 1 }
+                wallet: { type: string }
+                date: { type: string, format: date }
+                time: { type: string }
+                icon: { type: string }
+      responses:
+        "201": { description: Created }
+  /api/transactions/{id}:
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Update an existing transaction owned by user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Updated }
+        "404": { description: Not found }
+    delete:
+      security: [{ bearerAuth: [] }]
+      summary: Delete a transaction owned by user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Deleted }
+        "404": { description: Not found }
+  /api/budgets:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List user budgets
+      responses:
+        "200": { description: Budgets list }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create a budget category allocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, limit]
+              properties:
+                title: { type: string }
+                category: { type: string }
+                limit: { type: integer, minimum: 1 }
+                baseSpent: { type: integer, minimum: 0 }
+                icon: { type: string }
+                ruleGroup: { type: string }
+                isSavingsGoal: { type: boolean }
+      responses:
+        "201": { description: Created }
+  /api/budgets/{id}:
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Update a budget owned by user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Updated }
+        "404": { description: Not found }
+    delete:
+      security: [{ bearerAuth: [] }]
+      summary: Delete a budget owned by user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Deleted }
+        "404": { description: Not found }
+  /api/profile:
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Update user display name, occupation, and monthly income target
+      responses:
+        "200": { description: Updated }
+  /api/profile/password:
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Change user password
+      responses:
+        "200": { description: Password updated }
